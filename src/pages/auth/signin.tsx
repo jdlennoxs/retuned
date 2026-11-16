@@ -4,6 +4,7 @@ import type {
 } from "next";
 import { getProviders, signIn } from "next-auth/react";
 import { getServerSession } from "next-auth/next";
+import { useRouter } from "next/router";
 import { authOptions } from "../api/auth/[...nextauth]";
 import { usePlausible } from "next-plausible";
 
@@ -11,6 +12,19 @@ export default function SignIn({
   providers,
 }: InferGetServerSidePropsType<typeof getServerSideProps>) {
   const plausible = usePlausible();
+  const router = useRouter();
+  const rawCallbackUrl = router.query.callbackUrl;
+  let callbackUrl = "/";
+  if (typeof rawCallbackUrl === "string") {
+    try {
+      const callback = new URL(rawCallbackUrl, window.location.origin);
+      if (callback.origin === window.location.origin) {
+        callbackUrl = `${callback.pathname}${callback.search}${callback.hash}`;
+      }
+    } catch {
+      // Keep the safe default.
+    }
+  }
   return (
     <div className="absolute flex h-screen w-screen">
       <div className="relative z-30 m-auto place-items-center ">
@@ -40,7 +54,7 @@ export default function SignIn({
                 className="my-2 flex w-full max-w-sm justify-center gap-2 rounded-full bg-spotify p-4 text-lg font-semibold text-[white] hover:scale-105 active:scale-95"
                 onClick={() => {
                   plausible("signIn");
-                  signIn(provider.id);
+                  signIn(provider.id, { callbackUrl });
                 }}
               >
                 <img

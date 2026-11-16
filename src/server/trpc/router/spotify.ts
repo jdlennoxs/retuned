@@ -74,12 +74,18 @@ export const spotifyRouter = router({
       await ctx.spotify.addTracksToPlaylist(res.body.id, input.tracks);
       return res.body.uri;
     }),
-  search: protectedProcedure
-    .input(z.string())
-    .query(async ({ ctx, input }) => {
-      const encodedQuery = encodeURIComponent(input);
-      return await ctx.spotify.search(encodedQuery, ["track"], {
-        limit: 20,
-      });
+  uploadPlaylistCover: protectedProcedure
+    .input(z.object({ playlistId: z.string(), image: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      return await ctx.spotify.uploadCustomPlaylistCoverImage(
+        input.playlistId,
+        input.image
+      );
     }),
+  search: protectedProcedure.input(z.string()).query(async ({ ctx, input }) => {
+    const encodedQuery = encodeURIComponent(input);
+    return await ctx.spotify.search(encodedQuery, ["track"], {
+      limit: 20,
+    });
+  }),
 });

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { shuffle } from "../utils/shuffle";
 import { useGetLikedTracksQuery } from "../utils/useGetLikedTracksQuery";
 import { useGetListenedTracksQuery } from "../utils/useGetListenedTracksQuery";
-import useRecommenderStore from "../utils/useRecommenderStore";
+import useRecommenderStore from "../utils/useSpotifyStore";
 import InfiniteCards from "./InfiniteCards";
 
 const SwipeableTrackCards = () => {

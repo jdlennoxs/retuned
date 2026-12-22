@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import useVolumeStore from "@/utils/useVolumeStore";
 
 const AudioPreview = ({
   url,
@@ -7,8 +8,9 @@ const AudioPreview = ({
   url: string;
   isPlaying: boolean;
 }) => {
+  const volume = useVolumeStore((state) => state.volume);
   const audioRef = useRef(new Audio(url));
-  audioRef.current.volume = 0.5;
+  audioRef.current.volume = volume;
   const intervalRef = useRef();
   useEffect(() => {
     const currentAudio = audioRef.current;

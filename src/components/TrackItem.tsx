@@ -4,7 +4,7 @@ import { pluck } from "ramda";
 import ReactHoverObserver from "react-hover-observer";
 import AudioPreview from "./AudioPreview";
 
-interface ArtistListingProps {
+interface TrackListingProps {
   track: SpotifyApi.TrackObjectFull;
   index: number;
 }
@@ -14,7 +14,7 @@ const getImageSize = (images: SpotifyApi.ImageObject[], size = 300) => {
   return img?.url || "";
 };
 
-export const PlaylistTrack = ({ track, index }: ArtistListingProps) => {
+export const TrackItem = ({ track, index }: TrackListingProps) => {
   return (
     <motion.div
       className="mx-auto flex max-w-sm items-center justify-between px-4"

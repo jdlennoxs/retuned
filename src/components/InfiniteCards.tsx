@@ -3,7 +3,7 @@ import { useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { head, last, map, pluck, propEq, reject } from "ramda";
 import iterateStep from "../utils/iterateStep";
-import useRecommenderStore from "../utils/useRecommenderStore";
+import useRecommenderStore from "../utils/useSpotifyStore";
 import SwipeIndicator from "./SwipeIndicator";
 import TrackCard from "./TrackCard";
 

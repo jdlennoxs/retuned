@@ -1,10 +1,14 @@
 import { router } from "../trpc";
-import { authRouter } from "./auth";
+import { albumRouter } from "./albums";
+import { artistsRouter } from "./artists";
 import { spotifyRouter } from "./spotify";
+import { tracksRouter } from "./tracks";
 
 export const appRouter = router({
   spotify: spotifyRouter,
-  auth: authRouter,
+  tracks: tracksRouter,
+  artists: artistsRouter,
+  albums: albumRouter,
 });
 
 // export type definition of API

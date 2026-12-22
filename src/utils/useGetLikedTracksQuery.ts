@@ -12,11 +12,9 @@ import {
 } from "ramda";
 import { useState } from "react";
 import { trpc } from "./trpc";
-import useRecommenderStore from "./useRecommenderStore";
+import useRecommenderStore from "./useSpotifyStore";
 
 export const useGetLikedTracksQuery = () => {
-  const { recentLimit } = useRecommenderStore((state) => state.offsets);
-
   const [offset, setOffset] = useState(0);
   const { isLoading: isLoadingMeta } = trpc.spotify.getLikedTracks.useQuery(
     { limit: 1 },
@@ -39,7 +37,7 @@ export const useGetLikedTracksQuery = () => {
     );
   const { data: recentTracks, isLoading: isLoadingRecent } =
     trpc.spotify.getUserRecentTracks.useQuery({
-      limit: recentLimit,
+      limit: 10,
     });
   return {
     data: !likedTracks

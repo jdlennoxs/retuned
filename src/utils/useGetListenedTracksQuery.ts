@@ -1,40 +1,36 @@
-import {
-  any,
-  equals,
-  flatten,
-  map,
-  path,
-  pipe,
-  propEq,
-  reject,
-  uniq,
-} from "ramda";
+import { any, equals, flatten, map, path, pipe, take, uniq } from "ramda";
 import { trpc } from "./trpc";
-import useRecommenderStore from "./useRecommenderStore";
 
 export const useGetListenedTracksQuery = () => {
-  const {mediumLimit,mediumOffset,shortLimit,shortOffset} = useRecommenderStore((state) => state.offsets);
-  const { data: mediumTracks, isLoading: isLoadingMedium } =
-    trpc.spotify.getUserTopTracks.useQuery({
-      timeRange: "medium_term",
-      limit: mediumLimit,
-      offset: mediumOffset,
-    });
+  // const { data: longTracks, isLoading: isLoadingLong } =
+  //   trpc.spotify.getUserTopTracks.useQuery({
+  //     timeRange: "long_term",
+  //     limit: 50,
+  //   });
+  // const { data: mediumTracks, isLoading: isLoadingMedium } =
+  //   trpc.spotify.getUserTopTracks.useQuery({
+  //     timeRange: "medium_term",
+  //     limit: 5,
+  //   });
   const { data: shortTracks, isLoading: isLoadingShort } =
-    trpc.spotify.getUserTopTracks.useQuery({
+    trpc.tracks.getUserTopTracks.useQuery({
       timeRange: "short_term",
-      limit: shortLimit,
-      offset: shortOffset,
+      limit: 50,
     });
 
   return {
-    data: pipe(
-      map(path(["body", "items"])),
-      flatten,
-      uniq,
-      reject(propEq("preview_url", null))
-    )([mediumTracks, shortTracks]) as SpotifyApi.TrackObjectFull[],
+    data: shortTracks ?? [],
+    //  pipe(
+    //   map(path(["body", "items"])),
+    //   flatten,
+    //   uniq,
+    //   take(15)
+    // )([shortTracks]) as SpotifyApi.TrackObjectFull[],
 
-    isLoadingListened: any(equals(true))([isLoadingMedium, isLoadingShort]),
+    isLoading: any(equals(true))([isLoadingShort]),
   };
+};
+
+useGetListenedTracksQuery.defaultProps = {
+  limit: 10,
 };

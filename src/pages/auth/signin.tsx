@@ -3,15 +3,14 @@ import type {
   InferGetServerSidePropsType,
 } from "next";
 import { getProviders, signIn } from "next-auth/react";
+import posthog from "posthog-js";
 import { getServerSession } from "next-auth/next";
 import { useRouter } from "next/router";
 import { authOptions } from "../api/auth/[...nextauth]";
-import { usePlausible } from "next-plausible";
 
 export default function SignIn({
   providers,
 }: InferGetServerSidePropsType<typeof getServerSideProps>) {
-  const plausible = usePlausible();
   const router = useRouter();
   const rawCallbackUrl = router.query.callbackUrl;
   let callbackUrl = "/";
@@ -53,7 +52,7 @@ export default function SignIn({
               <button
                 className="my-2 flex w-full max-w-sm justify-center gap-2 rounded-full bg-spotify p-4 text-lg font-semibold text-[white] hover:scale-105 active:scale-95"
                 onClick={() => {
-                  plausible("signIn");
+                  posthog.capture("sign_in_clicked", { provider: provider.id });
                   signIn(provider.id, { callbackUrl });
                 }}
               >

@@ -1,5 +1,6 @@
 import { map, path, pipe, uniq } from "ramda";
 import React, { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { trpc } from "../utils/trpc";
 import { PreviewWrapper } from "./PreviewWrapper";
 import { Track } from "./Track";
@@ -21,7 +22,11 @@ const Search: React.FC = () => {
 
   const { addChosenTrack, setStep } = useMapperStore();
 
-  const selectTrack = (track: SpotifyApi.TrackObjectFull) => {
+  const selectTrack = (
+    track: SpotifyApi.TrackObjectFull,
+    source: "search" | "recent"
+  ) => {
+    posthog.capture("map_start_track_selected", { source });
     addChosenTrack(track);
     setStep("Map");
   };
@@ -64,7 +69,10 @@ const Search: React.FC = () => {
             listenedTracks.map((track) => (
               <div key={track.id} className="px-4">
                 <PreviewWrapper previewUrl={track.preview_url}>
-                  <Track track={track} onClick={() => selectTrack(track)} />
+                  <Track
+                    track={track}
+                    onClick={() => selectTrack(track, "recent")}
+                  />
                 </PreviewWrapper>
               </div>
             ))}
@@ -78,7 +86,10 @@ const Search: React.FC = () => {
           {searchQuery.data.body.tracks?.items.map((track) => (
             <div key={track.id} className="px-4">
               <PreviewWrapper previewUrl={track.preview_url}>
-                <Track track={track} onClick={() => selectTrack(track)} />
+                <Track
+                  track={track}
+                  onClick={() => selectTrack(track, "search")}
+                />
               </PreviewWrapper>
             </div>
           ))}

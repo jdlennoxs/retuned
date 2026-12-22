@@ -1,12 +1,8 @@
-import { usePlausible } from "next-plausible";
-
 const Info = ({ closeInfo }) => {
-  const plausible = usePlausible();
   return (
     <div
       className="absolute z-30 flex h-screen w-screen cursor-pointer bg-plum/[0.5]"
       onClick={() => {
-        plausible("closeInfo");
         closeInfo(false);
       }}
     >

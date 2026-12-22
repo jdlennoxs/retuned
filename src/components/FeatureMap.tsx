@@ -1,4 +1,5 @@
 import { last } from "ramda";
+import posthog from "posthog-js";
 import useMapperStore from "@/utils/useMapperStore";
 import { trpc } from "@/utils/trpc";
 import Cube from "@/components/Cube";
@@ -63,6 +64,9 @@ const FeatureMap = () => {
   const handleSelect = (track: SpotifyApi.TrackObjectFull) => {
     if (track.id === current?.id) return;
     if (chosenTracks.some((chosen) => chosen.id === track.id)) return;
+    posthog.capture("map_track_selected", {
+      chosen_count: chosenTracks.length + 1,
+    });
     addChosenTrack(track);
   };
 

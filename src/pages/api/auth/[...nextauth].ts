@@ -70,6 +70,10 @@ export const authOptions: NextAuthOptions = {
       session.accessToken = spotifyToken.accessToken;
       session.refreshToken = spotifyToken.refreshToken;
       session.error = spotifyToken.error;
+      // Expose the stable provider user id (JWT subject) so the client can identify with it
+      if (session.user && token.sub) {
+        session.user.id = token.sub;
+      }
 
       return session;
     },

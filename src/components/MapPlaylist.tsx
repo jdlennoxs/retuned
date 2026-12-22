@@ -1,5 +1,6 @@
 import { pluck } from "ramda";
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import useMapperStore from "@/utils/useMapperStore";
 import { trpc } from "../utils/trpc";
 import { MotionWrapper } from "./MotionWrapper";
@@ -7,12 +8,10 @@ import { PreviewWrapper } from "./PreviewWrapper";
 import { SpotifyLink } from "./SpotifyLink";
 import { Track } from "./Track";
 import { renderCurveImage, toCoverBase64 } from "../utils/curveSnapshot";
-import { usePlausible } from "next-plausible";
 
 const PLAYLIST_NAME = "Re:Tuned — energy × valence journey";
 
 const MapPlaylist = () => {
-  const plausible = usePlausible();
   const { chosenTracks, removeAll, setStep } = useMapperStore((state) => state);
   const [coverDataUrl, setCoverDataUrl] = useState<string | null>(null);
 
@@ -32,10 +31,6 @@ const MapPlaylist = () => {
         : `${track.id}:pending`;
     })
     .join("|");
-
-  useEffect(() => {
-    plausible("complete");
-  }, []);
 
   useEffect(() => {
     const points = chosenTracks.flatMap((_track, i) => {
@@ -62,11 +57,13 @@ const MapPlaylist = () => {
   const uploadCover = trpc.spotify.uploadPlaylistCover.useMutation();
 
   const handleCreate = () => {
-    plausible("savePlaylist");
     createPlaylist.mutate(
       { tracks: pluck("uri", chosenTracks), name: PLAYLIST_NAME },
       {
         onSuccess: (uri) => {
+          posthog.capture("map_playlist_created", {
+            track_count: chosenTracks.length,
+          });
           const playlistId = uri.split(":").pop() ?? "";
           if (playlistId && coverDataUrl) {
             uploadCover.mutate({
@@ -80,6 +77,9 @@ const MapPlaylist = () => {
   };
 
   const handleRestart = () => {
+    posthog.capture("map_restarted", {
+      playlist_saved: createPlaylist.isSuccess,
+    });
     removeAll();
     setStep("Start");
   };
@@ -137,7 +137,6 @@ const MapPlaylist = () => {
         {showOpen ? (
           <button
             className="w-full max-w-[22rem] rounded-full bg-[white] p-4 text-lg font-semibold text-plum hover:scale-105 active:scale-95"
-            onClick={() => plausible("openPlaylist")}
           >
             <a
               href={playlistUrl}

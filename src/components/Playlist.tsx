@@ -1,26 +1,18 @@
 import { head, last, pluck, uniqBy } from "ramda";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import posthog from "posthog-js";
 import { getTitle } from "../utils/getTitle";
 import recommendationParamSelector from "../utils/recommendationParameterSelector";
 import { trpc } from "../utils/trpc";
 import useMatcherStore from "@/utils/useMatcherStore";
 import Loading from "./Loading";
 import { Track } from "./Track";
-import { usePlausible } from "next-plausible";
 import { MotionWrapper } from "./MotionWrapper";
 import { PreviewWrapper } from "./PreviewWrapper";
 import { SpotifyLink } from "./SpotifyLink";
 //["#8f83d8", "#393359", "#ffc661"]
 const Playlist = ({ isLoading }: { isLoading: boolean }) => {
-  const plausible = usePlausible();
   const [randomNumber] = useState(Math.random());
-
-  // Track completion
-  useEffect(() => {
-    {
-      plausible("complete");
-    }
-  }, []);
 
   const { chosenTracks, recommendations, removeAll } = useMatcherStore(
     (state) => state
@@ -40,9 +32,17 @@ const Playlist = ({ isLoading }: { isLoading: boolean }) => {
     randomNumber,
   });
   const handleCreate = async () => {
-    plausible("savePlaylist");
     const tracks = pluck("uri", playlist);
-    createPlaylist.mutate({ tracks, name: title });
+    createPlaylist.mutate(
+      { tracks, name: title },
+      {
+        onSuccess: () => {
+          posthog.capture("match_playlist_created", {
+            track_count: tracks.length,
+          });
+        },
+      }
+    );
   };
 
   return (
@@ -77,7 +77,6 @@ const Playlist = ({ isLoading }: { isLoading: boolean }) => {
             {createPlaylist.isSuccess ? (
               <button
                 className="w-full max-w-[22rem] rounded-full bg-[white] p-4 text-lg font-semibold text-plum hover:scale-105 active:scale-95"
-                onClick={() => plausible("openPlaylist")}
               >
                 <a
                   href={createPlaylist.data}
@@ -123,7 +122,9 @@ const Playlist = ({ isLoading }: { isLoading: boolean }) => {
             <button
               className="w-full max-w-[22rem] rounded-full bg-lilac p-4 text-lg font-semibold text-white hover:scale-105 active:scale-95"
               onClick={() => {
-                plausible("reset");
+                posthog.capture("match_restarted", {
+                  playlist_saved: createPlaylist.isSuccess,
+                });
                 removeAll();
               }}
             >

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
+import { useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { usePlausible } from "next-plausible";
+import posthog from "posthog-js";
 
 interface UserInfoProps {
   openInfo: (isOpen: boolean) => void;
@@ -9,7 +10,20 @@ interface UserInfoProps {
 
 const UserInfo = ({ openInfo }: UserInfoProps) => {
   const { data: session, status } = useSession();
-  const plausible = usePlausible();
+  const userId = session?.user?.id;
+  const userEmail = session?.user?.email;
+  const userName = session?.user?.name;
+
+  // Sync the authenticated user with PostHog (covers login and page refresh while logged in)
+  useEffect(() => {
+    if (status !== "authenticated" || !userId || !posthog.__loaded) return;
+    if (posthog.get_distinct_id() === userId) return;
+    posthog.identify(userId, {
+      ...(userEmail ? { email: userEmail } : {}),
+      ...(userName ? { name: userName } : {}),
+    });
+  }, [status, userId, userEmail, userName]);
+
   return (
     <>
       {status === "authenticated" ? (
@@ -18,7 +32,6 @@ const UserInfo = ({ openInfo }: UserInfoProps) => {
             <div
               className="cursor-pointer"
               onClick={() => {
-                plausible("openInfo");
                 openInfo(true);
               }}
             >
@@ -27,7 +40,7 @@ const UserInfo = ({ openInfo }: UserInfoProps) => {
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  plausible("signOut");
+                  if (posthog.__loaded) posthog.reset();
                   signOut();
                 }}
               >
@@ -49,7 +62,6 @@ const UserInfo = ({ openInfo }: UserInfoProps) => {
             <div
               className="cursor-pointer"
               onClick={() => {
-                plausible("openInfo");
                 openInfo(true);
               }}
             >

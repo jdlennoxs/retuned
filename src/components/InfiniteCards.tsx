@@ -2,10 +2,10 @@ import { useState } from "react";
 
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { head, last, map, pluck, propEq, reject } from "ramda";
+import posthog from "posthog-js";
 import iterateStep from "../utils/iterateStep";
 import SwipeIndicator from "./SwipeIndicator";
 import TrackCard from "./TrackCard";
-import { usePlausible } from "next-plausible";
 import useMatcherStore from "@/utils/useMatcherStore";
 
 const SWIPE_MIN = 100;
@@ -18,8 +18,8 @@ const InfiniteCards = ({
 }: {
   seedTracks: SpotifyApi.TrackObjectFull[];
 }) => {
-  const plausible = usePlausible();
   const { addChosenTrack, step } = useMatcherStore();
+  const chosenCount = useMatcherStore((state) => state.chosenTracks.length);
   const recommendations = useMatcherStore(filterRecommendations);
 
   const [cardAt, setCardAt] = useState(2);
@@ -84,13 +84,21 @@ const InfiniteCards = ({
 
   const onDragEnd = (info, card) => {
     if (info.offset.x >= SWIPE_MIN) {
-      plausible("selectTrack");
       setRecommendationAt(0);
       const nextStep = iterateStep();
+      posthog.capture("track_swiped", {
+        direction: "right",
+        step,
+        chosen_count: chosenCount + 1,
+      });
       animateCardSwipe({ x: SWIPE_MIN * 2, y: 0 }, nextStep);
       addChosenTrack(card);
     } else if (info.offset.x <= -SWIPE_MIN) {
-      plausible("rejectTrack");
+      posthog.capture("track_swiped", {
+        direction: "left",
+        step,
+        chosen_count: chosenCount,
+      });
       animateCardSwipe({ x: -SWIPE_MIN * 2, y: 0 }, step);
     }
   };
@@ -152,7 +160,6 @@ const InfiniteCards = ({
             <button
               className="p-4 text-4xl"
               onClick={() => {
-                plausible("refresh");
                 window.location.reload();
               }}
             >

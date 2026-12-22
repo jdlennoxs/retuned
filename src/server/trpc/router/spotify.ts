@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 import { protectedProcedure, router } from "../trpc";
+import {
+  flushPosthogLogs,
+  posthogLog,
+} from "../../common/posthog-logger";
 
 export const time_range = z.enum(["long_term", "medium_term", "short_term"]);
 
@@ -70,9 +74,25 @@ export const spotifyRouter = router({
   postPlaylist: protectedProcedure
     .input(z.object({ tracks: z.string().array(), name: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      const res = await ctx.spotify.createPlaylist(input.name);
-      await ctx.spotify.addTracksToPlaylist(res.body.id, input.tracks);
-      return res.body.uri;
+      const posthogDistinctId = ctx.session.user.id;
+      try {
+        const res = await ctx.spotify.createPlaylist(input.name);
+        await ctx.spotify.addTracksToPlaylist(res.body.id, input.tracks);
+        posthogLog.info("spotify playlist created", {
+          track_count: input.tracks.length,
+          ...(posthogDistinctId ? { posthogDistinctId } : {}),
+        });
+        await flushPosthogLogs();
+        return res.body.uri;
+      } catch (error) {
+        posthogLog.error("spotify playlist creation failed", {
+          track_count: input.tracks.length,
+          error_type: error instanceof Error ? error.name : "unknown",
+          ...(posthogDistinctId ? { posthogDistinctId } : {}),
+        });
+        await flushPosthogLogs();
+        throw error;
+      }
     }),
   uploadPlaylistCover: protectedProcedure
     .input(z.object({ playlistId: z.string(), image: z.string() }))

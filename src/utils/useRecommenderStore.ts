@@ -2,12 +2,12 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
 const Steps = ["Start", "First", "Second", "Third", "Finished"] as const;
-type Step = typeof Steps[number];
+type Step = (typeof Steps)[number];
 
 interface RecommenderState {
-  offsets: any;
   step: Step;
-  hasSeedTracks: boolean;
+  startTrack: SpotifyApi.TrackObjectFull | undefined;
+  setStartTrack: (track: SpotifyApi.TrackObjectFull) => void;
   chosenTracks: SpotifyApi.TrackObjectFull[];
   addChosenTrack: (track: SpotifyApi.TrackObjectFull) => void;
   recommendations: SpotifyApi.RecommendationTrackObject[][];
@@ -18,25 +18,13 @@ interface RecommenderState {
   setFeatures: (features: SpotifyApi.AudioFeaturesResponse) => void;
   setStep: (nextStep: Step) => void;
   removeAll: () => void;
-  seedTracks: SpotifyApi.TrackObjectFull[];
-  setSeedTracks: (tracks: SpotifyApi.TrackObjectFull[]) => void;
-  setHasSeedTracks: () => void;
 }
-
-const LIMIT = 15;
 
 const useRecommenderStore = create<RecommenderState>()(
   devtools(
     (set) => ({
-      offsets: {
-        mediumLimit: LIMIT,
-        shortLimit: LIMIT,
-        recentLimit: LIMIT,
-        mediumOffset: Math.floor(Math.random() * (50 - LIMIT)),
-        shortOffset: Math.floor(Math.random() * (50 - LIMIT)),
-      },
-      hasSeedTracks: false,
-      seedTracks: [],
+      startTrack: undefined,
+      setStartTrack: (track) => set({ startTrack: track }),
       chosenTracks: [],
       features: [],
       recommendations: [],
@@ -57,8 +45,6 @@ const useRecommenderStore = create<RecommenderState>()(
         set((state) => ({
           recommendations: [...state.recommendations, recommendations],
         })),
-      setSeedTracks: (tracks) => set({ seedTracks: tracks }),
-      setHasSeedTracks: () => set({ hasSeedTracks: true }),
       removeAll: () =>
         set({
           step: "Start",

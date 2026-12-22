@@ -73,4 +73,35 @@ export const spotifyRouter = router({
       await ctx.spotify.addTracksToPlaylist(res.body.id, input.tracks);
       return res.body.uri;
     }),
+  searchTracks: protectedProcedure
+    .input(z.object({ query: z.string() }))
+    .query(async ({ ctx, input }) => {
+      if (!input.query) return [];
+      const response = await ctx.spotify.searchTracks(
+        encodeURIComponent(input.query),
+        {
+          limit: 20,
+        }
+      );
+      return response?.body?.tracks?.items;
+    }),
+  genreSeeds: protectedProcedure.query(async ({ ctx }) => {
+    const response = await ctx.spotify.getAvailableGenreSeeds();
+    return response?.body;
+  }),
+  getEnrichedTrack: protectedProcedure
+    .input(z.object({ trackId: z.string().optional() }))
+    .query(async ({ ctx, input }) => {
+      if (!input.trackId) return {};
+      const track = await ctx.spotify.getTrack(input.trackId);
+      const artist = await ctx.spotify.getArtist(track?.body?.artists[0].id);
+      const recommendations = await ctx.spotify.getRecommendations({
+        seed_tracks: track?.body?.id,
+      });
+      return {
+        track: track?.body,
+        artist: artist?.body,
+        recommendations: recommendations?.body,
+      };
+    }),
 });

@@ -8,56 +8,39 @@ import recommendationParamSelector from "../utils/recommendationParameterSelecto
 
 import { trpc } from "../utils/trpc";
 import useRecommenderStore from "../utils/useRecommenderStore";
+import { Combobox } from "@/components/ui/combobox";
+import Search from "@/components/search";
 
 export default function Home({ isOpen, closeInfo }) {
   const { status } = useSession();
-  const { chosenTracks, setFeatures, step, features } = useRecommenderStore();
+  const { chosenTracks, startTrack, step, features } = useRecommenderStore();
   useEffect(() => {
     if (status === "unauthenticated") {
       signIn(); // Force sign in to hopefully resolve error
     }
   }, [status]);
 
-  const params = useRecommenderStore(recommendationParamSelector);
+  const track = trpc.spotify.getEnrichedTrack.useQuery({
+    trackId: startTrack?.id,
+  });
+  console.log(track);
+  const isFinished = false;
 
-  const setRecommendations = useRecommenderStore(
-    (state) => state.setRecommendations
-  );
-
-  const { isFetching: isFetchingFeature } =
-    trpc.spotify.getTrackFeatures.useQuery(last(chosenTracks)?.id || "", {
-      enabled: !!last(chosenTracks)?.id,
-      onSuccess: (data) => {
-        setFeatures(data.body);
-      },
-    });
-  const { isFetching: isFetchingRecommendation } =
-    trpc.spotify.getRecommendations.useQuery(params, {
-      enabled: params.seedTracks !== undefined && features.length !== 3,
-      onSuccess: (data) => {
-        setRecommendations(
-          data.body.tracks as SpotifyApi.RecommendationTrackObject[]
-        );
-      },
-    });
-
-  const isFinished = step === "Finished";
+  if (isFinished)
+    return (
+      <Playlist
+        isLoading={any(equals(true))([
+          isFetchingFeature,
+          isFetchingRecommendation,
+        ])}
+      />
+    );
 
   return (
     <>
       {isOpen && <Info closeInfo={closeInfo} />}
       {status === "authenticated" && (
-        <>
-          {!isFinished && <SwipeableTrackCards />}
-          {isFinished && (
-            <Playlist
-              isLoading={any(equals(true))([
-                isFetchingFeature,
-                isFetchingRecommendation,
-              ])}
-            />
-          )}
-        </>
+        <>{!startTrack ? <Search /> : <>Here</>}</>
       )}
     </>
   );

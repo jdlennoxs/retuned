@@ -9,7 +9,9 @@ const AudioPreview = ({
 }) => {
   const audioRef = useRef(new Audio(url));
   audioRef.current.volume = 0.1;
-  const intervalRef = useRef();
+  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(
+    undefined
+  );
   useEffect(() => {
     const currentAudio = audioRef.current;
     const currentInterval = intervalRef.current;

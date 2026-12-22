@@ -71,6 +71,6 @@ export const spotifyRouter = router({
     .mutation(async ({ ctx, input }) => {
       const res = await ctx.spotify.createPlaylist(input.name);
       await ctx.spotify.addTracksToPlaylist(res.body.id, input.tracks);
-      return res.body.uri;
+      return res.body.external_urls.spotify;
     }),
 });

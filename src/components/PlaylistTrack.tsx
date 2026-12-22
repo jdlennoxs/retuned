@@ -47,7 +47,7 @@ export const PlaylistTrack = ({ track, index }: ArtistListingProps) => {
           </>
         )}
       </ReactHoverObserver>
-      <a className="shrink-0" href={track.uri}>
+      <a className="shrink-0" href={track.external_urls.spotify}>
         <img className="h-6" src="/spotify-white.png" alt="Spotify logo" />
       </a>
     </motion.div>

@@ -55,18 +55,14 @@ const Playlist = ({ isLoading }: { isLoading: boolean }) => {
 
           <div className="m-4 flex w-full flex-col items-center justify-center gap-4 bg-[#504A6D] p-4">
             {createPlaylist.isSuccess ? (
-              <button
-                className="w-full max-w-sm rounded-full bg-[white] p-4 text-lg font-semibold text-[#504A6D] hover:scale-105 active:scale-95"
+              <a
+                href={createPlaylist.data}
+                className="flex w-full max-w-sm justify-center gap-2 rounded-full bg-[white] p-4 text-lg font-semibold text-[#504A6D] hover:scale-105 active:scale-95"
                 onClick={() => plausible("openPlaylist")}
               >
-                <a
-                  href={createPlaylist.data}
-                  className="flex justify-center gap-2"
-                >
-                  <img className="h-6" src="/spotify.png" alt="Spotify logo" />
-                  OPEN SPOTIFY
-                </a>
-              </button>
+                <img className="h-6" src="/spotify.png" alt="Spotify logo" />
+                OPEN SPOTIFY
+              </a>
             ) : (
               <button
                 className="flex w-full max-w-sm justify-center gap-2 rounded-full bg-[white] p-4 text-lg font-semibold text-[#504A6D] hover:scale-105 active:scale-95"

@@ -169,7 +169,7 @@ const InfiniteCards = ({
           </h3>
           <a
             className="flex justify-center gap-2 p-4 text-[white]"
-            href={last(cards).uri}
+            href={last(cards).external_urls.spotify}
           >
             <img className="h-6" src="/spotify-white.png" alt="Spotify logo" />
             OPEN SPOTIFY

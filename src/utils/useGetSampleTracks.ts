@@ -10,7 +10,7 @@ import {
     uniq,
   } from "ramda";
   import { trpc } from "./trpc";
-  import useRecommenderStore from "./useMapperStore";
+  import useRecommenderStore from "./useRecommenderStore";
 
   export const useGetListenedTracksQuery = () => {
     const {mediumLimit,mediumOffset,shortLimit,shortOffset} = useRecommenderStore((state) => state.offsets);
